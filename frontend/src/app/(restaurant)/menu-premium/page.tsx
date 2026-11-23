@@ -267,8 +267,8 @@ export default function PremiumMenuPage(){
     <PremiumReviewCTA/>
     <PremiumOnlineOrder/>
     </div>
-    <PremiumFooter/>
-    <PremiumMobileBar/>
+    <PremiumFooter showHomeOrdering={pathname === "/"}/>
+    <PremiumMobileBar showHomeOrdering={pathname === "/"}/>
     {selected && (
         <PremiumProductModal
           key={selected.id}
