@@ -25,7 +25,7 @@ export function WhatsAppOrderLink() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={locale === "en" ? "Order on WhatsApp" : "WhatsApp'tan sipariş ver"}
-      className="relative z-10 -my-0.5 grid size-6 shrink-0 place-items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+      className="absolute top-full left-0 z-10 mt-2 grid size-6 place-items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
     >
       <Image src="/siparis/whatsapp.svg" alt="" width={24} height={24} unoptimized />
     </a>

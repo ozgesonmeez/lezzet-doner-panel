@@ -89,7 +89,7 @@ export default function PremiumFooter({ showWhatsApp = false }: { showWhatsApp?:
               {t("Sipariş Hattı")}
             </h3>
 
-            <p className={`mt-2 break-words text-[12px] font-semibold leading-5 text-[#f7eee8] sm:text-base${showWhatsApp ? " flex items-center gap-2" : ""}`}>
+            <p className={`mt-2 break-words text-[12px] font-semibold leading-5 text-[#f7eee8] sm:text-base${showWhatsApp ? " relative" : ""}`}>
               <span className={showWhatsApp ? "whitespace-nowrap" : undefined}>0542 394 16 16</span>
               {showWhatsApp && <WhatsAppOrderLink />}
             </p>
