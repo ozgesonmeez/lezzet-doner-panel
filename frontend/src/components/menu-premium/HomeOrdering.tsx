@@ -12,6 +12,8 @@ const mealCards = [
   { name: "Ticket Restaurant / Edenred", file: "ticket-restaurant-logo.png", width: 918, height: 267, size: "h-8" },
   { name: "MetropolCard", file: "metropol-logo-new.svg", width: 1454, height: 406, size: "h-8" },
   { name: "Pluxee", file: "plx-logo.svg", width: 112, height: 32, size: "h-8" },
+  { name: "MultiNet", file: "multinet.png", width: 149, height: 50, size: "h-8" },
+  { name: "TokenFlex", file: "tokenflex.png", width: 99, height: 34, size: "h-8" },
 ];
 
 export function WhatsAppOrderLink({ iconOnly = false }: { iconOnly?: boolean }) {
@@ -65,7 +67,7 @@ export function HomeMealCards() {
         <WhatsAppOrderLink />
       </div>
 
-      <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+      <ul className="mt-4 grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3">
         {mealCards.map(({ name, file, width, height, size }) => (
           <li key={name} className="flex h-14 min-w-0 items-center justify-center rounded-xl border border-[#eadfd2] bg-white px-3">
             <Image
