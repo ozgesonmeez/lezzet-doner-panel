@@ -1,7 +1,6 @@
 "use client";
 
 import { usePublicLocale } from "@/components/public-site/Locale";
-import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import styles from "./HomeOrdering.module.css";
 
@@ -17,30 +16,23 @@ const mealCards = [
   { name: "TokenFlex", file: "tokenflex.png", width: 99, height: 34, size: "h-8" },
 ];
 
-export function WhatsAppOrderLink({ iconOnly = false }: { iconOnly?: boolean }) {
+export function WhatsAppOrderLink({ mobileBar = false }: { mobileBar?: boolean }) {
   const { locale } = usePublicLocale();
-  const label = locale === "en" ? "Order on WhatsApp" : "WhatsApp'tan Sipariş Ver";
+  const label = locale === "en"
+    ? "Order on WhatsApp"
+    : mobileBar ? "WhatsApp'tan Sipariş Ver" : "WhatsApp'tan sipariş ver";
 
   return (
     <a
       href={whatsappUrl}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={iconOnly ? label : undefined}
-      className={`inline-flex items-center justify-center rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#92182e] ${
-        iconOnly
-          ? "size-12 self-center border border-[#eadfd2] bg-white"
-          : "min-h-11 gap-2 bg-[#92182e] px-4 py-2 text-center text-sm font-semibold text-white hover:bg-[#761426]"
+      aria-label={label}
+      className={`inline-flex size-12 items-center justify-center self-center rounded-xl border border-[#eadfd2] bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#92182e]${
+        mobileBar ? "" : " shrink-0 sm:size-14"
       }`}
     >
-      {iconOnly ? (
-        <Image src="/siparis/whatsapp.svg" alt="" width={26} height={26} unoptimized />
-      ) : (
-        <>
-          {label}
-          <ArrowUpRight aria-hidden="true" size={16} className="shrink-0" />
-        </>
-      )}
+      <Image src="/siparis/whatsapp.svg" alt="" width={26} height={26} unoptimized />
     </a>
   );
 }
@@ -52,21 +44,16 @@ export function HomeMealCards() {
   return (
     <section
       aria-labelledby="yemek-kartlari-baslik"
-      className="col-span-full row-start-2 min-w-0 rounded-2xl border border-[#eadfd2] bg-[#fffaf4] p-4 text-[#2c1d18] sm:p-6"
+      className="mt-4 min-w-0 rounded-2xl border border-[#eadfd2] bg-[#fffaf4] p-4 text-[#2c1d18] sm:p-6"
     >
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <div>
-          <h3 id="yemek-kartlari-baslik" className="font-serif text-xl font-semibold sm:text-2xl">
-            {english ? "Meal Cards Accepted" : "Yemek Kartları Geçerlidir"}
-          </h3>
-          <p className="mt-1 text-sm leading-5 text-[#635047]">
-            {english
-              ? "You can pay with any of our partner meal cards."
-              : "Ödemenizi anlaşmalı yemek kartlarıyla kolayca yapabilirsiniz."}
-          </p>
-        </div>
-        <WhatsAppOrderLink />
-      </div>
+      <h2 id="yemek-kartlari-baslik" className="font-serif text-xl font-semibold sm:text-2xl">
+        {english ? "Meal Cards Accepted" : "Yemek Kartları Geçerlidir"}
+      </h2>
+      <p className="mt-1 text-sm leading-5 text-[#635047]">
+        {english
+          ? "You can pay with any of our partner meal cards."
+          : "Ödemenizi anlaşmalı yemek kartlarıyla kolayca yapabilirsiniz."}
+      </p>
 
       <div
         role="region"

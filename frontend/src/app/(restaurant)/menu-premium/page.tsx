@@ -5,6 +5,7 @@ import PremiumProductModal from "@/components/menu-premium/PremiumProductModal";
 import PremiumReviewCTA from "@/components/menu-premium/PremiumReviewCTA";
 import PremiumGoogleReviews from "@/components/menu-premium/PremiumGoogleReviews";
 
+import { HomeMealCards, WhatsAppOrderLink } from "@/components/menu-premium/HomeOrdering";
 import PremiumOnlineOrder from "@/components/menu-premium/PremiumOnlineOrder";
 import { useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
@@ -121,6 +122,7 @@ function getHomeMenuCategoryId(categories: MenuCategory[], selectedId: number | 
 
 export default function PremiumMenuPage(){
   const pathname = usePathname();
+  const isHome = pathname === "/";
   const { t, categoryName, productName, productDescription, variantName } = usePublicLocale();
   const [categories,setCategories]=useState<MenuCategory[]>([]);
   const [loading,setLoading]=useState(true);
@@ -132,7 +134,7 @@ export default function PremiumMenuPage(){
   useEffect(()=>{const controller=new AbortController();(async()=>{try{const res=await fetch(`${API_URL}/api/public/menu`,{signal:controller.signal,cache:"no-store"});if(!res.ok)throw new Error("Menü yüklenemedi");const data:MenuCategory[]=await res.json();setCategories(data);}catch{if(!controller.signal.aborted)setError("Menü şu anda yüklenemiyor. Lütfen daha sonra tekrar deneyin.");}finally{if(!controller.signal.aborted)setLoading(false);}})();return()=>controller.abort();},[]);
   useEffect(()=>{if(!selected)return;const previous=document.body.style.overflow;document.body.style.overflow="hidden";const close=(e:KeyboardEvent)=>{if(e.key==="Escape")setSelected(null)};window.addEventListener("keydown",close);return()=>{document.body.style.overflow=previous;window.removeEventListener("keydown",close)};},[selected]);
   const all=useMemo(()=>categories.flatMap(c=>c.products),[categories]);
-  const effectiveActive = pathname === "/" ? getHomeMenuCategoryId(categories, active) : active;
+  const effectiveActive = isHome ? getHomeMenuCategoryId(categories, active) : active;
   const activeCategory = categories.find(category => category.id === effectiveActive);
   const searching = Boolean(search.trim());
   const products = useMemo(() => {
@@ -163,35 +165,39 @@ export default function PremiumMenuPage(){
 <div>
 <section className="relative flex min-h-[175px] items-center justify-center px-5 py-8 sm:min-h-[205px] sm:px-10 sm:py-10">
   <div className="relative z-10 mx-auto w-full max-w-7xl">
-    <a
-      href="tel:+905423941616"
-      aria-label={t("0542 394 16 16 numarasını telefonla ara")}
-      className="group mx-auto flex w-full max-w-[440px] items-center gap-4 rounded-[24px] border border-[#5b4036] bg-[#2b1d19] px-5 py-5 text-left shadow-[0_14px_35px_rgba(43,29,25,0.16)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_20px_45px_rgba(43,29,25,0.22)] sm:px-7"
-    >
-      <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl border border-[#705347] bg-[#47332d] text-[#e8c3a0]">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.34 1.9.65 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.22a2 2 0 0 1 2.11-.45c.91.31 1.85.53 2.81.65A2 2 0 0 1 22 16.92Z"/>
-        </svg>
-      </span>
+    <div className={isHome ? "mx-auto flex max-w-[508px] items-center gap-2 sm:gap-3" : undefined}>
+      <a
+        href="tel:+905423941616"
+        aria-label={t("0542 394 16 16 numarasını telefonla ara")}
+        className={`group mx-auto flex w-full min-w-0 max-w-[440px] items-center rounded-[24px] border border-[#5b4036] bg-[#2b1d19] py-5 text-left shadow-[0_14px_35px_rgba(43,29,25,0.16)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_20px_45px_rgba(43,29,25,0.22)] sm:gap-4 sm:px-7 ${isHome ? "gap-2 px-3.5" : "gap-4 px-5"}`}
+      >
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl border border-[#705347] bg-[#47332d] text-[#e8c3a0]">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.34 1.9.65 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.22a2 2 0 0 1 2.11-.45c.91.31 1.85.53 2.81.65A2 2 0 0 1 22 16.92Z"/>
+          </svg>
+        </span>
 
-      <span className="min-w-0 flex-1">
-        <span className="block text-[10px] font-bold uppercase tracking-[0.22em] text-[#d6b9a4]">
-          {t("SİPARİŞ HATTI")}
+        <span className="min-w-0 flex-1">
+          <span className="block text-[10px] font-bold uppercase tracking-[0.22em] text-[#d6b9a4]">
+            {t("SİPARİŞ HATTI")}
+          </span>
+          <span className="mt-1 block font-serif text-xl font-bold tracking-wide text-white sm:text-2xl">
+            0542 394 16 16
+          </span>
+          <span className="mt-1 block text-xs text-[#d6b9a4]">
+            {t("Lezzet bir telefon uzağında.")}
+          </span>
         </span>
-        <span className="mt-1 block font-serif text-xl font-bold tracking-wide text-white sm:text-2xl">
-          0542 394 16 16
-        </span>
-        <span className="mt-1 block text-xs text-[#d6b9a4]">
-          {t("Lezzet bir telefon uzağında.")}
-        </span>
-      </span>
 
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[#705347] text-[#e8c3a0] transition group-hover:bg-[#e8c3a0] group-hover:text-[#2b1d19]">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M7 17 17 7M7 7h10v10"/>
-        </svg>
-      </span>
-    </a>
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[#705347] text-[#e8c3a0] transition group-hover:bg-[#e8c3a0] group-hover:text-[#2b1d19]">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M7 17 17 7M7 7h10v10"/>
+          </svg>
+        </span>
+      </a>
+      {isHome && <WhatsAppOrderLink />}
+    </div>
+    {isHome && <HomeMealCards />}
   </div>
 </section>
 
@@ -267,8 +273,8 @@ export default function PremiumMenuPage(){
     <PremiumReviewCTA/>
     <PremiumOnlineOrder/>
     </div>
-    <PremiumFooter showHomeOrdering={pathname === "/"}/>
-    <PremiumMobileBar showHomeOrdering={pathname === "/"}/>
+    <PremiumFooter/>
+    <PremiumMobileBar showHomeOrdering={isHome}/>
     {selected && (
         <PremiumProductModal
           key={selected.id}

@@ -1,7 +1,6 @@
 "use client";
 
 import { usePublicLocale } from "@/components/public-site/Locale";
-import { HomeMealCards } from "./HomeOrdering";
 import DeveloperSignature from "@/components/public-site/DeveloperSignature";
 import Image from "next/image";
 import {
@@ -14,7 +13,7 @@ import {
 const directionsUrl =
   "https://www.google.com/maps/dir/?api=1&destination=Ahmet%20Vefik%20Pa%C5%9Fa%20Mahallesi%20Pazaryeri%20Sokak%20No%3A10%2FA%20Kestel%20Bursa";
 
-export default function PremiumFooter({ showHomeOrdering = false }: { showHomeOrdering?: boolean }) {
+export default function PremiumFooter() {
   const { t } = usePublicLocale();
   return (
     <footer className="bg-[#201311] px-5 pb-[calc(108px+env(safe-area-inset-bottom))] pt-10 md:pb-7 text-[#f7eee8] sm:px-10 sm:pt-14">
@@ -93,10 +92,8 @@ export default function PremiumFooter({ showHomeOrdering = false }: { showHomeOr
               <ArrowUpRight size={14} />
             </span>
           </a>
-          {showHomeOrdering && <HomeMealCards />}
-
           {/* Çalışma saatleri */}
-        <div className={`col-span-2 mt-3 rounded-2xl border border-white/10 bg-[#35231f] px-4 py-4 sm:px-6 lg:col-span-1 lg:mt-0 ${showHomeOrdering ? "lg:col-start-3 lg:row-start-1" : ""}`}>
+        <div className="col-span-2 mt-3 rounded-2xl border border-white/10 bg-[#35231f] px-4 py-4 sm:px-6 lg:col-span-1 lg:mt-0">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <Clock3 size={18} className="shrink-0 text-[#e4364f]" />

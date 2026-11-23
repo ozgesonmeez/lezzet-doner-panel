@@ -26,7 +26,7 @@ export default function PremiumMobileBar({ showHomeOrdering = false }: { showHom
           <ShoppingBag size={19} strokeWidth={1.7}/>
           <span className="text-[11px] font-bold">{t("Sipariş Ver")}</span>
         </a>
-        {showHomeOrdering && <WhatsAppOrderLink iconOnly />}
+        {showHomeOrdering && <WhatsAppOrderLink mobileBar />}
       </div>
     </nav>
   );
