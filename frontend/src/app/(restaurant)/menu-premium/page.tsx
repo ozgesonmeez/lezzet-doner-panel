@@ -5,7 +5,7 @@ import PremiumProductModal from "@/components/menu-premium/PremiumProductModal";
 import PremiumReviewCTA from "@/components/menu-premium/PremiumReviewCTA";
 import PremiumGoogleReviews from "@/components/menu-premium/PremiumGoogleReviews";
 
-import { HomeMealCards, WhatsAppOrderTab } from "@/components/menu-premium/HomeOrdering";
+import { HomeMealCards } from "@/components/menu-premium/HomeOrdering";
 import PremiumOnlineOrder from "@/components/menu-premium/PremiumOnlineOrder";
 import { useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
@@ -270,9 +270,8 @@ export default function PremiumMenuPage(){
     <PremiumReviewCTA/>
     <PremiumOnlineOrder/>
     </div>
-    <PremiumFooter/>
+    <PremiumFooter showWhatsApp={isHome}/>
     <PremiumMobileBar/>
-    {isHome && <WhatsAppOrderTab />}
     {selected && (
         <PremiumProductModal
           key={selected.id}

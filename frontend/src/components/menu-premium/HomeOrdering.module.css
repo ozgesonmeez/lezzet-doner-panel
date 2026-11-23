@@ -52,24 +52,3 @@
     display: none;
   }
 }
-
-.whatsAppTab {
-  translate: 0 var(--whatsapp-tab-offset, 0px);
-}
-
-.whatsAppPanel {
-  translate: 0 var(--whatsapp-panel-offset, 0px);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .whatsAppPanel:not([hidden]) {
-    animation: reveal-panel 160ms ease-out both;
-  }
-}
-
-@keyframes reveal-panel {
-  from {
-    opacity: 0;
-    transform: translateX(-0.375rem);
-  }
-}

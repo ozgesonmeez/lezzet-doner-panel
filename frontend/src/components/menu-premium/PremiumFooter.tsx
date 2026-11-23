@@ -3,6 +3,7 @@
 import { usePublicLocale } from "@/components/public-site/Locale";
 import DeveloperSignature from "@/components/public-site/DeveloperSignature";
 import Image from "next/image";
+import { WhatsAppOrderLink } from "./HomeOrdering";
 import {
   ArrowUpRight,
   Clock3,
@@ -13,8 +14,14 @@ import {
 const directionsUrl =
   "https://www.google.com/maps/dir/?api=1&destination=Ahmet%20Vefik%20Pa%C5%9Fa%20Mahallesi%20Pazaryeri%20Sokak%20No%3A10%2FA%20Kestel%20Bursa";
 
-export default function PremiumFooter() {
+export default function PremiumFooter({ showWhatsApp = false }: { showWhatsApp?: boolean }) {
   const { t } = usePublicLocale();
+  const OrderCard = showWhatsApp ? "div" : "a";
+  const CallLink = showWhatsApp ? "a" : "span";
+  const phoneLink = {
+    href: "tel:+905423941616",
+    "aria-label": t("0542 394 16 16 numarasını ara"),
+  };
   return (
     <footer className="bg-[#201311] px-5 pb-[calc(108px+env(safe-area-inset-bottom))] pt-10 md:pb-7 text-[#f7eee8] sm:px-10 sm:pt-14">
       <div className="mx-auto max-w-7xl">
@@ -72,10 +79,9 @@ export default function PremiumFooter() {
             </span>
           </a>
 
-          <a
-            href="tel:+905423941616"
-            aria-label={t("0542 394 16 16 numarasını ara")}
-            className="group flex min-w-0 flex-col rounded-2xl border border-white/10 bg-[#35231f] p-3.5 transition hover:border-[#e4364f]/60 sm:p-6"
+          <OrderCard
+            {...(!showWhatsApp ? phoneLink : {})}
+            className={`group flex min-w-0 flex-col rounded-2xl border border-white/10 bg-[#35231f] p-3.5 transition hover:border-[#e4364f]/60 sm:p-6${showWhatsApp ? " relative" : ""}`}
           >
             <Phone size={20} className="text-[#e4364f]" />
 
@@ -83,15 +89,19 @@ export default function PremiumFooter() {
               {t("Sipariş Hattı")}
             </h3>
 
-            <p className="mt-2 break-words text-[12px] font-semibold leading-5 text-[#f7eee8] sm:text-base">
-              0542 394 16 16
+            <p className={`mt-2 break-words text-[12px] font-semibold leading-5 text-[#f7eee8] sm:text-base${showWhatsApp ? " flex items-center gap-2" : ""}`}>
+              <span className={showWhatsApp ? "whitespace-nowrap" : undefined}>0542 394 16 16</span>
+              {showWhatsApp && <WhatsAppOrderLink />}
             </p>
 
-            <span className="mt-auto inline-flex items-center gap-1 pt-4 text-xs font-semibold text-[#f2c6b9] group-hover:text-white">
+            <CallLink
+              {...(showWhatsApp ? phoneLink : {})}
+              className={`mt-auto inline-flex items-center gap-1 pt-4 text-xs font-semibold text-[#f2c6b9] group-hover:text-white${showWhatsApp ? " after:absolute after:inset-0 after:rounded-2xl focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-white" : ""}`}
+            >
               {t("Hemen Ara")}
               <ArrowUpRight size={14} />
-            </span>
-          </a>
+            </CallLink>
+          </OrderCard>
           {/* Çalışma saatleri */}
         <div className="col-span-2 mt-3 rounded-2xl border border-white/10 bg-[#35231f] px-4 py-4 sm:px-6 lg:col-span-1 lg:mt-0">
           <div className="flex items-center justify-between gap-3">
