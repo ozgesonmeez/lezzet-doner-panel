@@ -53,6 +53,10 @@
   }
 }
 
+.whatsAppTab {
+  translate: 0 var(--whatsapp-tab-offset, 0px);
+}
+
 .whatsAppPanel {
   translate: 0 var(--whatsapp-panel-offset, 0px);
 }

@@ -17,9 +17,10 @@ const mealCards = [
   { name: "TokenFlex", file: "tokenflex.png", width: 99, height: 34, size: "h-8" },
 ];
 
-function positionMobilePanel(panel: HTMLDivElement) {
+function positionOrderPanel(panel: HTMLDivElement) {
   const main = panel.closest("main");
-  if (!main || !window.matchMedia("(width < 768px)").matches) return;
+  if (!main) return;
+  const mobile = window.matchMedia("(width < 768px)").matches;
 
   const { top } = panel.getBoundingClientRect();
   const { offsetLeft: left, offsetWidth: width, offsetHeight: height } = panel;
@@ -32,7 +33,9 @@ function positionMobilePanel(panel: HTMLDivElement) {
 
   // Only content that intersects the panel's horizontal footprint can be obscured.
   const obstacles = Array.from(
-    main.querySelectorAll("h1, h2, h3, h4, p, button, a[href], input, select, textarea, [role=region], nav"),
+    main.querySelectorAll(mobile
+      ? "h1, h2, h3, h4, p, button, a[href], input, select, textarea, [role=region], nav"
+      : "footer a"),
   ).flatMap((element) => {
     if (element.closest("[data-whatsapp-order]")) return [];
     const rect = element.getBoundingClientRect();
@@ -74,10 +77,52 @@ export function WhatsAppOrderTab() {
   const panel = useRef<HTMLDivElement>(null);
   const title = english ? "WhatsApp Orders" : "WhatsApp Sipariş";
 
+  useEffect(() => {
+    const tabElement = tab.current;
+    const button = trigger.current;
+    const footer = tabElement?.closest("main")?.querySelector("footer");
+    if (!tabElement || !button || !footer) return;
+
+    let frame = 0;
+    let offset = 0;
+    function positionTab() {
+      frame = 0;
+      if (!tabElement || !button || !footer) return;
+      const rect = button.getBoundingClientRect();
+      const top = rect.top - offset;
+      const bottom = top + rect.height;
+      const footerRect = footer.getBoundingClientRect();
+      const links = footerRect.top < bottom && footerRect.bottom > top
+        ? Array.from(footer.querySelectorAll("a"), (link) => link.getBoundingClientRect())
+          .filter((link) => link.width && link.height && link.left < rect.right && link.right > rect.left)
+        : [];
+      const fits = (y: number) => y >= 0 && y + rect.height <= window.innerHeight
+        && links.every((link) => y >= link.bottom || y + rect.height <= link.top);
+      const candidates = links.flatMap((link) => [link.top - rect.height - 1, link.bottom + 1]);
+      const nearest = fits(top) ? top : candidates.filter(fits)
+        .sort((a, b) => Math.abs(a - top) - Math.abs(b - top))[0] ?? top;
+      offset = nearest - top;
+      tabElement.style.setProperty("--whatsapp-tab-offset", `${offset}px`);
+    }
+
+    function schedulePosition() {
+      if (!frame) frame = requestAnimationFrame(positionTab);
+    }
+
+    schedulePosition();
+    window.addEventListener("scroll", schedulePosition, { passive: true });
+    window.addEventListener("resize", schedulePosition);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedulePosition);
+      window.removeEventListener("resize", schedulePosition);
+    };
+  }, []);
+
   useLayoutEffect(() => {
     const element = panel.current;
     if (!open || !element) return;
-    positionMobilePanel(element);
+    positionOrderPanel(element);
     return () => {
       element.style.removeProperty("--whatsapp-panel-offset");
     };
@@ -121,7 +166,7 @@ export function WhatsAppOrderTab() {
       onBlur={(event) => {
         if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}
-      className="pointer-events-none fixed bottom-[max(calc(env(safe-area-inset-bottom)+5.25rem),35dvh)] left-0 z-[55] flex w-fit max-w-[calc(100vw-1rem)] items-end gap-2 md:bottom-40"
+      className={`${styles.whatsAppTab} pointer-events-none fixed bottom-[max(calc(env(safe-area-inset-bottom)+5.25rem),calc(62.5dvh-1.375rem))] left-0 z-[55] flex w-fit max-w-[calc(100vw-1rem)] items-end gap-2`}
     >
       <button
         ref={trigger}
