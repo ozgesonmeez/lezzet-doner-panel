@@ -53,6 +53,10 @@
   }
 }
 
+.whatsAppPanel {
+  translate: 0 var(--whatsapp-panel-offset, 0px);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .whatsAppPanel:not([hidden]) {
     animation: reveal-panel 160ms ease-out both;

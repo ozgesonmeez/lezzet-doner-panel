@@ -2,7 +2,7 @@
 
 import { usePublicLocale } from "@/components/public-site/Locale";
 import Image from "next/image";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import styles from "./HomeOrdering.module.css";
 
 const whatsappUrl =
@@ -17,6 +17,53 @@ const mealCards = [
   { name: "TokenFlex", file: "tokenflex.png", width: 99, height: 34, size: "h-8" },
 ];
 
+function positionMobilePanel(panel: HTMLDivElement) {
+  const main = panel.closest("main");
+  if (!main || !window.matchMedia("(width < 768px)").matches) return;
+
+  const { top } = panel.getBoundingClientRect();
+  const { offsetLeft: left, offsetWidth: width, offsetHeight: height } = panel;
+  const spacing = 6;
+  const minTop = spacing;
+  const mobileBar = main.querySelector("nav.fixed")?.getBoundingClientRect();
+  const bottom = mobileBar?.height ? mobileBar.top : window.innerHeight;
+  const maxTop = Math.max(minTop, bottom - height - spacing);
+  const fit = (y: number) => Math.max(minTop, Math.min(maxTop, y));
+
+  // Only content that intersects the panel's horizontal footprint can be obscured.
+  const obstacles = Array.from(
+    main.querySelectorAll("h1, h2, h3, h4, p, button, a[href], input, select, textarea, [role=region], nav"),
+  ).flatMap((element) => {
+    if (element.closest("[data-whatsapp-order]")) return [];
+    const rect = element.getBoundingClientRect();
+    if (!rect.width || !rect.height || rect.right <= left || rect.left >= left + width ||
+        rect.bottom <= minTop || rect.top >= bottom) return [];
+    return [{ rect, priority: element.matches("h1, h2, h3, #lezzetler button") }];
+  });
+
+  const candidates = [fit(top), minTop, maxTop, ...obstacles.flatMap(({ rect }) => [
+    fit(rect.top - height - spacing),
+    fit(rect.bottom + spacing),
+  ])];
+  const overlap = (y: number) => obstacles.reduce((area, { rect, priority }) => {
+    const vertical = Math.max(0, Math.min(y + height + spacing, rect.bottom) - Math.max(y - spacing, rect.top));
+    const horizontal = Math.min(left + width, rect.right) - Math.max(left, rect.left);
+    return area + vertical * horizontal * (priority ? 10 : 1);
+  }, 0);
+
+  let bestTop = candidates[0];
+  let leastOverlap = overlap(bestTop);
+  for (const candidate of candidates.slice(1)) {
+    const covered = overlap(candidate);
+    if (covered < leastOverlap || (covered === leastOverlap && Math.abs(candidate - top) < Math.abs(bestTop - top))) {
+      bestTop = candidate;
+      leastOverlap = covered;
+    }
+  }
+
+  panel.style.setProperty("--whatsapp-panel-offset", `${bestTop - top}px`);
+}
+
 export function WhatsAppOrderTab() {
   const { locale } = usePublicLocale();
   const english = locale === "en";
@@ -24,7 +71,17 @@ export function WhatsAppOrderTab() {
   const panelId = useId();
   const tab = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const title = english ? "WhatsApp Orders" : "WhatsApp Sipariş";
+
+  useLayoutEffect(() => {
+    const element = panel.current;
+    if (!open || !element) return;
+    positionMobilePanel(element);
+    return () => {
+      element.style.removeProperty("--whatsapp-panel-offset");
+    };
+  }, [open, locale]);
 
   useEffect(() => {
     if (!open) return;
@@ -41,15 +98,17 @@ export function WhatsAppOrderTab() {
       }
     }
 
-    function closeOnPageScroll() {
+    function closeOnViewportChange() {
       setOpen(false);
     }
 
-    window.addEventListener("scroll", closeOnPageScroll, { passive: true });
+    window.addEventListener("scroll", closeOnViewportChange, { passive: true });
+    window.addEventListener("resize", closeOnViewportChange);
     document.addEventListener("pointerdown", closeOnOutsidePress);
     document.addEventListener("keydown", closeOnEscape);
     return () => {
-      window.removeEventListener("scroll", closeOnPageScroll);
+      window.removeEventListener("scroll", closeOnViewportChange);
+      window.removeEventListener("resize", closeOnViewportChange);
       document.removeEventListener("pointerdown", closeOnOutsidePress);
       document.removeEventListener("keydown", closeOnEscape);
     };
@@ -58,6 +117,7 @@ export function WhatsAppOrderTab() {
   return (
     <div
       ref={tab}
+      data-whatsapp-order
       onBlur={(event) => {
         if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}
@@ -76,17 +136,20 @@ export function WhatsAppOrderTab() {
       </button>
 
       <div
+        ref={panel}
         id={panelId}
         hidden={!open}
-        className={`${styles.whatsAppPanel} pointer-events-auto w-52 max-w-full rounded-xl border border-[#eadfd2] bg-[#fffaf4] p-3 text-[#2b1d19] shadow-lg`}
+        className={`${styles.whatsAppPanel} pointer-events-auto flex w-64 [&[hidden]]:hidden max-w-full items-center justify-between gap-2 rounded-xl border border-[#eadfd2] bg-[#fffaf4] p-2 text-[#2b1d19] shadow-lg md:block md:w-52 md:p-3`}
       >
-        <p className="text-sm font-semibold">{title}</p>
-        <p className="mt-0.5 text-sm tabular-nums text-[#635047]">0542 394 16 16</p>
+        <div className="min-w-0 pl-1 md:pl-0">
+          <p className="text-xs font-semibold md:text-sm">{title}</p>
+          <p className="mt-0.5 text-xs tabular-nums text-[#635047] md:text-sm">0542 394 16 16</p>
+        </div>
         <a
           href={whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-2 inline-flex min-h-11 items-center rounded-md px-2 text-sm font-semibold text-[#92182e] underline underline-offset-4 hover:bg-[#f7efe7] focus-visible:outline-2 focus-visible:outline-[#92182e]"
+          className="inline-flex min-h-11 shrink-0 items-center rounded-md px-2 text-xs md:mt-2 md:text-sm font-semibold text-[#92182e] underline underline-offset-4 hover:bg-[#f7efe7] focus-visible:outline-2 focus-visible:outline-[#92182e]"
         >
           {english ? "Open Chat" : "Sohbeti Aç"}
         </a>
