@@ -3,6 +3,7 @@
 import { usePublicLocale } from "@/components/public-site/Locale";
 import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
+import styles from "./HomeOrdering.module.css";
 
 const whatsappUrl =
   "https://wa.me/905423941616?text=Merhaba%2C%20sipari%C5%9F%20vermek%20istiyorum";
@@ -67,20 +68,40 @@ export function HomeMealCards() {
         <WhatsAppOrderLink />
       </div>
 
-      <ul className="mt-4 grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3">
-        {mealCards.map(({ name, file, width, height, size }) => (
-          <li key={name} className="flex h-14 min-w-0 items-center justify-center rounded-xl border border-[#eadfd2] bg-white px-3">
-            <Image
-              src={`/yemek-kartlari/${file}`}
-              alt={name}
-              width={width}
-              height={height}
-              unoptimized
-              className={`w-auto max-w-full object-contain ${size}`}
-            />
-          </li>
-        ))}
-      </ul>
+      <div
+        role="region"
+        aria-label={english ? "Accepted meal card logos" : "Geçerli yemek kartı logoları"}
+        tabIndex={0}
+        className={`${styles.marquee} mt-4 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#92182e]`}
+      >
+        <div className={styles.track}>
+          <MealCardLogos />
+          <MealCardLogos copy />
+        </div>
+      </div>
     </section>
+  );
+}
+
+function MealCardLogos({ copy = false }: { copy?: boolean }) {
+  return (
+    <ul
+      aria-hidden={copy || undefined}
+      className={copy ? `${styles.group} ${styles.copy}` : styles.group}
+    >
+      {mealCards.map(({ name, file, width, height, size }) => (
+        <li key={name} className="flex h-14 min-w-0 items-center justify-center rounded-xl border border-[#eadfd2] bg-white px-3">
+          <Image
+            src={`/yemek-kartlari/${file}`}
+            alt={copy ? "" : name}
+            width={width}
+            height={height}
+            unoptimized
+            loading="eager"
+            className={`w-auto max-w-full object-contain ${size}`}
+          />
+        </li>
+      ))}
+    </ul>
   );
 }

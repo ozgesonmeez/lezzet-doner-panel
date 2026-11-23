@@ -1,0 +1,54 @@
+.marquee {
+  overflow: clip;
+}
+
+.track {
+  display: flex;
+  /* Each list fills half the track and can cover the entire window on its own. */
+  width: max(200%, 120rem);
+  animation: scroll-logos 42s linear infinite;
+}
+
+.group {
+  display: grid;
+  flex: 0 0 50%;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.75rem;
+  padding-inline-end: 0.75rem;
+}
+
+.marquee:focus-within .track {
+  animation-play-state: paused;
+}
+
+@media (hover: hover) {
+  .marquee:hover .track {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes scroll-logos {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    overflow-x: auto;
+  }
+
+  .track {
+    width: max(100%, 60rem);
+    animation: none;
+  }
+
+  .group {
+    flex-basis: 100%;
+    padding-inline-end: 0;
+  }
+
+  .copy {
+    display: none;
+  }
+}
